@@ -243,6 +243,8 @@ Ping le bot ou réponds à un de ses messages et Dédé te répond. Il faut une 
 | `+tower <mise>` | Grimpe 8 étages. Chaque étage cache un piège sur trois portes. |
 | `+wheel <mise>` | Fais tourner la roue des multiplicateurs. |
 | `+prono <mise> @joueur` | Parie sur la prochaine partie de casino d'un joueur : x2 s'il gagne, perdu s'il perd. |
+| `+prime @joueur <montant>` | Met une prime sur la tête d'un joueur, avec son avis de recherche. Sans montant, montre l'affiche. |
+| `+kill @joueur` | Traque un joueur qui a une prime : gagne le duel de réflexe et la prime est à toi. |
 | `+scratch <mise>` | Ticket à gratter : aligne trois symboles pareils. |
 | `+rpsbet <mise> <pierre\|feuille\|ciseaux>` | Pierre-feuille-ciseaux, mais avec des thunes. |
 | `+limbo <mise> <multiplicateur cible>` | Choisis un multiplicateur cible. Tu gagnes si le tirage l'atteint. |
