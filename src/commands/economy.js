@@ -45,6 +45,20 @@ module.exports = [
       const m = await ctx.target({ self: true });
       const BK = require('../lib/banking');
       if (BK.account(ctx.guild.id, m.id)) return BK.panel(ctx, m, 'bank');
+      if (m.id !== ctx.author.id) return ctx.fail(`${m.displayName} n'a pas encore de banque.`);
+      { // no bank yet: pick one right here, then show it
+        const { ActionRowBuilder, StringSelectMenuBuilder } = require('discord.js');
+        const pick = await ctx.send({
+          embeds: [embed(`T'as pas encore de banque. Choisis-en une pour voir ton solde.\n\nCash : **${money(ctx, members.get(ctx.guild.id, m.id).wallet)}**`, { title: 'Ouvrir un compte' })],
+          components: [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('bank').setPlaceholder('Choisis ta banque')
+            .addOptions(Object.entries(BK.BANKS).map(([k, b]) => ({ label: b.name, value: k }))))],
+        });
+        const i = await pick?.awaitMessageComponent({ filter: x => x.user.id === ctx.author.id, time: 60000 }).catch(() => null);
+        if (!i) return pick?.edit({ components: [] }).catch(() => {});
+        BK.open(ctx.guild.id, m.id, i.values[0]);
+        await i.update({ content: `Compte ouvert chez **${BK.BANKS[i.values[0]].name}**.`, embeds: [], components: [] });
+        return BK.panel(ctx, m, 'bank');
+      }
       const r = members.get(ctx.guild.id, m.id);
       const rank = members.rank(ctx.guild.id, m.id, 'networth');
       const above = rank > 1 ? members.top(ctx.guild.id, 'networth', 1, rank - 2)[0] : null;
