@@ -37,7 +37,12 @@ async function card(ctx, member) {
     const above = rank > 1 ? members.top(ctx.guild.id, 'networth', 1, rank - 2)[0] : null;
     return walletCard({ user: member.user || member, wallet: r.wallet, bank: r.bank, rank, away: above ? above.score - (r.wallet + r.bank) : 0, currency: ctx.cfg.economy.currency });
   }
-  return bankCard({ bank: acc.key, user: member.user || member, name: member.displayName, balance: r.bank, wallet: r.wallet, log: r.data.bankLog || [], no: acc.no, currency: ctx.cfg.economy.currency });
+  let banner = null;
+  if (acc.key === 'creditagricole') { // banners are only sent when the user is fetched
+    const u = await (member.user || member).fetch?.(true).catch(() => null);
+    banner = u?.bannerURL?.({ extension: 'png', size: 1024 }) || null;
+  }
+  return bankCard({ banner, bank: acc.key, user: member.user || member, name: member.displayName, balance: r.bank, wallet: r.wallet, log: r.data.bankLog || [], no: acc.no, currency: ctx.cfg.economy.currency });
 }
 
 module.exports = { BANKS, findBank, account, open, close, log, card };

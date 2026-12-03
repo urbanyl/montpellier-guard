@@ -165,11 +165,17 @@ async function creditagricole(c, o) {
   circle(c, 410, 88, 20, '#e9ecef'); glyph(c, 'dots', 410, 88, 14, '#00855f');
   rr(c, 22, 125, W - 44, 285, 18, '#fff');
   c.save(); c.beginPath(); c.roundRect(32, 135, W - 64, 165, 14); c.clip();
+  const banner = o.banner ? await avatar(o.banner) : null;
+  if (banner) { // the member's Discord profile banner, cropped to fill
+    const bw = W - 64, bh = 165, s = Math.max(bw / banner.width, bh / banner.height);
+    c.drawImage(banner, 32 + (bw - banner.width * s) / 2, 135 + (bh - banner.height * s) / 2, banner.width * s, banner.height * s);
+  } else {
   const sky = c.createLinearGradient(0, 135, 0, 300); sky.addColorStop(0, '#6fb1e6'); sky.addColorStop(1, '#cfe7f7');
   c.fillStyle = sky; c.fillRect(32, 135, W - 64, 165);
   c.fillStyle = 'rgba(255,255,255,0.9)'; [[300, 170, 26], [330, 165, 20], [270, 175, 18]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); });
   c.fillStyle = '#8fae3e'; c.beginPath(); c.moveTo(32, 250); c.quadraticCurveTo(160, 200, 300, 235); c.quadraticCurveTo(380, 255, 420, 230); c.lineTo(420, 300); c.lineTo(32, 300); c.fill();
   c.fillStyle = '#5f7f24'; c.beginPath(); c.moveTo(32, 280); c.quadraticCurveTo(200, 240, 420, 275); c.lineTo(420, 300); c.lineTo(32, 300); c.fill();
+  }
   c.restore();
   circle(c, 98, 200, 44, '#fff'); text(c, 'MTP', 98, 198, F(900, 20), '#00855f', 'center'); text(c, 'BANK', 98, 218, F(800, 11), '#00855f', 'center');
   text(c, o.name, 40, 345, F(700, 20), '#1d2939', 'left', W - 90);
