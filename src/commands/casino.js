@@ -12,9 +12,16 @@ const active = new Set();
 
 async function bet(ctx, argIndex = 0) {
   const w = members.get(ctx.guild.id, ctx.author.id).wallet;
-  const a = parseAmount(ctx.args[argIndex], w);
-  if (!a || a < 10) { await ctx.fail(`Utilisation : \`${ctx.prefix}${ctx.command.name} ${ctx.command.usage}\` (mise minimum 10)`); return null; }
-  const max = ctx.cfg.economy.maxBet;
+  const raw = ctx.args[argIndex], max = ctx.cfg.economy.maxBet, cur = ctx.cfg.economy.currency;
+  const word = /^(all|max|tout|half|moiti[ée])$/i.test(raw || '');
+  let a = parseAmount(raw, w);
+  if (word && max && a > max) a = max; // "all" = as much as allowed
+  if (word && a < 10) {
+    const bank = members.get(ctx.guild.id, ctx.author.id).bank;
+    await ctx.fail(`T'as que **${fmtNum(w)} ${cur}** en cash, il faut au moins 10 ${cur} pour jouer.${bank >= 10 ? ` Retire de la banque avec \`${ctx.prefix}withdraw\`.` : ''}`); return null;
+  }
+  if (!a || isNaN(a)) { await ctx.fail(`Utilisation : \`${ctx.prefix}${ctx.command.name} ${ctx.command.usage}\` (mise minimum 10, ou \`all\`)`); return null; }
+  if (a < 10) { await ctx.fail(`La mise minimum, c'est 10 ${cur}.`); return null; }
   if (max && a > max) { await ctx.fail(`La mise max, c'est ${fmtNum(max)} ${ctx.cfg.economy.currency}.`); return null; }
   if (a > w) { await ctx.fail(`T'as que ${fmtNum(w)} ${ctx.cfg.economy.currency} en liquide.`); return null; }
   members.add(ctx.guild.id, ctx.author.id, 'wallet', -a);
