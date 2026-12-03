@@ -258,6 +258,7 @@ async function hellobank(c, o) {
   const b = euros(o.balance);
   text(c, `${b.sign}${b.int},${b.dec} €`, W - 42, 245, F(800, 26), '#0b2540', 'right');
   text(c, 'Solde disponible', W - 42, 270, F(500, 12), '#6b8299', 'right');
+  text(c, `Espèces : ${fmtNum(Math.max(0, Math.floor(o.wallet)))} €`, 42, 278, F(600, 13), '#0077c8', 'left', 220);
   [['swap', 'Virer'], ['plus', 'Déposer'], ['card', 'Ma carte'], ['doc', 'RIB']].forEach(([ic, l], i) => {
     const x = 70 + i * 103; circle(c, x, 360, 28, '#fff'); circle(c, x, 360, 28, null, '#d6e6f2', 1.5); glyph(c, ic, x, 360, 20, '#0077c8');
     text(c, l, x, 410, F(600, 13), '#0b2540', 'center');
