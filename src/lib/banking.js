@@ -31,6 +31,12 @@ function log(g, u, k, a) { members.data(g, u, d => { d.bankLog = [{ k, a, t: Dat
 
 async function card(ctx, member) {
   const r = members.get(ctx.guild.id, member.id), acc = r.data.bankAcc;
+  if (acc.key === 'cashapp') { // Cash App keeps the original +cashapp wallet screen
+    const { walletCard } = require('./walletCards');
+    const rank = members.rank(ctx.guild.id, member.id, 'networth');
+    const above = rank > 1 ? members.top(ctx.guild.id, 'networth', 1, rank - 2)[0] : null;
+    return walletCard({ user: member.user || member, wallet: r.wallet, bank: r.bank, rank, away: above ? above.score - (r.wallet + r.bank) : 0, currency: ctx.cfg.economy.currency });
+  }
   return bankCard({ bank: acc.key, user: member.user || member, name: member.displayName, balance: r.bank, wallet: r.wallet, log: r.data.bankLog || [], no: acc.no, currency: ctx.cfg.economy.currency });
 }
 
