@@ -83,9 +83,6 @@ function status(c, color) {
   c.fillStyle = color; for (let i = 0; i < 4; i++) c.fillRect(352 + i * 6, 30 - i * 3, 4, 4 + i * 3);
   rr(c, 384, 20, 30, 15, 5, null, color, 1.5); rr(c, 387, 23, 18, 9, 3, color);
 }
-function watermark(c, color) {
-  text(c, 'Argent fictif · MONTPELLIER GUARD', W / 2, H - 8, F(600, 9), color, 'center');
-}
 function txRow(c, e, x, y, w, cur, dark) {
   const L = LOG[e.k] || LOG.dep;
   circle(c, x + 22, y, 22, L.color); glyph(c, L.icon, x + 22, y, 16, '#fff');
@@ -131,7 +128,6 @@ async function revolut(c, o) {
   rr(c, 22, 769, 100, 36, 18, 'rgba(255,255,255,0.14)');
   mtpLogo(c, 72, 791, 11, '#fff');
   ['Investir', 'Virements', 'Points'].forEach((s, i) => text(c, s, 172 + i * 95, 792, F(600, 11), 'rgba(255,255,255,0.6)', 'center'));
-  watermark(c, 'rgba(255,255,255,0.35)');
 }
 
 // ---------- Cash App-style ----------
@@ -154,7 +150,7 @@ async function cashapp(c, o) {
   log.forEach((e, i) => txRow(c, e, 30, 520 + i * 64, W - 60, o.cur, false));
   c.fillStyle = '#e5e5ea'; c.fillRect(0, 768, W, 1);
   ['bank', 'card', 'swap', 'search'].forEach((ic, i) => glyph(c, ic, 70 + i * 103, 792, 18, i === 0 ? '#00d632' : '#8e8e93'));
-  watermark(c, '#aeaeb2');
+
 }
 
 // ---------- Crédit Agricole-style ----------
@@ -197,7 +193,7 @@ async function creditagricole(c, o) {
   const log = o.log.slice(0, 2);
   if (!log.length) text(c, 'Aucune opération', W / 2, 745, F(500, 14), '#98a2b3', 'center');
   log.forEach((e, i) => txRow(c, e, 36, 712 + i * 56, W - 72, o.cur, false));
-  watermark(c, '#98a2b3');
+
 }
 
 // ---------- Caisse d'Épargne-style ----------
@@ -243,7 +239,7 @@ async function caissedepargne(c, o) {
   text(c, `·${o.no.slice(1, 2)}••••••${o.no.slice(-2, -1)}`, 36, 768, F(400, 12), '#777');
   text(c, `+${fmtNum(Math.max(0, Math.floor(o.wallet)))},00 €`, W - 36, 748, F(600, 15), '#1a7f37', 'right');
   text(c, 'Cash en poche', W - 36, 768, F(400, 12), '#777', 'right');
-  watermark(c, '#aaa');
+
 }
 
 // ---------- Hello bank!-style ----------
@@ -273,7 +269,7 @@ async function hellobank(c, o) {
   log.forEach((e, i) => { txRow(c, e, 40, 527 + i * 70, W - 80, o.cur, false); if (i < log.length - 1) { c.fillStyle = '#eef2f6'; c.fillRect(40, 562 + i * 70, W - 80, 1); } });
   rr(c, 22, 748, W - 44, 52, 26, '#0b2540');
   ['bank', 'chart', 'swap', 'dots'].forEach((ic, i) => glyph(c, ic, 80 + i * 97, 774, 18, i === 0 ? '#00c3f0' : '#fff'));
-  watermark(c, '#8aa1b5');
+
 }
 
 const DRAW = { revolut, cashapp, creditagricole, caissedepargne, hellobank };
