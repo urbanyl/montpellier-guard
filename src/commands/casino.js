@@ -2,6 +2,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { members } = require('../lib/db');
 const cards = require('../lib/casinoCards');
 const stats = require('../lib/casinoStats');
+const prono = require('../lib/prono');
 const { embed, fmtNum, rand, pick, E } = require('../lib/util');
 const { parseAmount } = require('./economy');
 
@@ -19,12 +20,14 @@ async function bet(ctx, argIndex = 0) {
   members.add(ctx.guild.id, ctx.author.id, 'wallet', -a);
   stats.wager(ctx.guild.id, ctx.author.id, ctx.command.name, a);
   ctx._stake = a;
+  prono.start(ctx, a);
   return a;
 }
 const pay = (ctx, n) => {
   if (!(n > 0)) return;
   members.add(ctx.guild.id, ctx.author.id, 'wallet', Math.floor(n));
   stats.payout(ctx.guild.id, ctx.author.id, ctx.command.name, n, ctx._stake);
+  prono.paid(ctx, Math.floor(n));
 };
 const $ = (ctx, n) => `${fmtNum(Math.floor(n))} ${ctx.cfg.economy.currency}`;
 /** Send a result card. delta = net change for the player (payout - bet). */
@@ -32,6 +35,7 @@ async function result(ctx, kind, b, delta, o = {}) {
   const outcome = delta > 0 ? 'win' : delta < 0 ? 'lose' : 'tie';
   const label = { win: 'Gagné', lose: 'Perdu', tie: 'Égalité' }[outcome];
   const file = await cards[kind]({ ...o, user: ctx.member, outcome, label, delta, bet: b, currency: ctx.cfg.economy.currency, balance: members.get(ctx.guild.id, ctx.author.id).wallet });
+  prono.done(ctx);
   return ctx.send({ files: [file] });
 }
 function lock(ctx) {
@@ -141,7 +145,7 @@ module.exports = [
       const col = msg.createMessageComponentCollector({ filter: i => i.user.id === ctx.author.id, time: 90000 });
       col.on('collect', async i => {
         if (i.customId === 'hit') { you.push(d.pop()); if (val(you) >= 21) { col.stop('done'); return finish(i); } return i.update({ embeds: [view(false)], components: controls() }); }
-        if (i.customId === 'double') { members.add(ctx.guild.id, ctx.author.id, 'wallet', -b); stats.wager(ctx.guild.id, ctx.author.id, 'blackjack', b, false); b *= 2; ctx._stake = b; you.push(d.pop()); col.stop('done'); return finish(i); }
+        if (i.customId === 'double') { members.add(ctx.guild.id, ctx.author.id, 'wallet', -b); stats.wager(ctx.guild.id, ctx.author.id, 'blackjack', b, false); prono.stake(ctx, b); b *= 2; ctx._stake = b; you.push(d.pop()); col.stop('done'); return finish(i); }
         col.stop('done'); finish(i);
       });
       col.on('end', (_, r) => { if (r !== 'done') finish(null, msg); });

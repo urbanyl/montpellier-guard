@@ -238,6 +238,7 @@ Pour commencer sur un serveur : `+setup`, puis `+help`.
 | `+highlow <mise>` | Devine si la carte suivante est plus haute ou plus basse. Enchaîne les victoires. |
 | `+tower <mise>` | Grimpe 8 étages. Chaque étage cache un piège sur trois portes. |
 | `+wheel <mise>` | Fais tourner la roue des multiplicateurs. |
+| `+prono <mise> @joueur` | Parie sur la prochaine partie de casino d'un joueur : x2 s'il gagne, perdu s'il perd. |
 | `+scratch <mise>` | Ticket à gratter : aligne trois symboles pareils. |
 | `+rpsbet <mise> <pierre\|feuille\|ciseaux>` | Pierre-feuille-ciseaux, mais avec des thunes. |
 | `+limbo <mise> <multiplicateur cible>` | Choisis un multiplicateur cible. Tu gagnes si le tirage l'atteint. |
