@@ -270,7 +270,7 @@ module.exports = [
     name: 'wheel', aliases: ['spin', 'wof'], usage: '<mise>', cooldown: 3, description: 'Fais tourner la roue des multiplicateurs.',
     async run(ctx) {
       const b = await bet(ctx); if (!b) return;
-      const W = [0, 0.5, 0.2, 1.5, 0.2, 0, 2, 0.5, 0, 0.2, 1, 5]; // ~0.92 return, 25% chance to profit, 25% total loss
+      const W = [0, 0.5, 0.2, 1.5, 0.2, 0, 2, 0.5, 1.5, 0.2, 1, 4]; // ~0.97 return, 33% chance to profit
       // purely random: every slice has exactly the same chance (crypto RNG), the wheel shows each value twice
       const segs = [...W, ...W], idx = require('crypto').randomInt(segs.length), m = segs[idx];
       pay(ctx, b * m);
@@ -285,10 +285,10 @@ module.exports = [
     name: 'scratch', aliases: ['scratchcard', 'lotto'], usage: '<mise>', cooldown: 3, description: 'Ticket à gratter : aligne trois symboles pareils.',
     async run(ctx) {
       const b = await bet(ctx); if (!b) return;
-      const S = ['7', '€', 'A', 'A', 'K', 'K', 'Q', 'Q', 'J', 'J', '9', '9', '10', '10', 'X', 'X', 'X'];
+      const S = ['7', '€', 'A', 'A', 'K', 'K', 'Q', 'Q', 'J', 'J', '9', '9', '10', '10', 'X', 'X'];
       const card = Array.from({ length: 9 }, () => pick(S));
       const counts = card.reduce((a, s) => ((a[s] = (a[s] || 0) + 1), a), {});
-      const PAY = { '7': 30, '€': 6, A: 2, K: 1.5, Q: 1, J: 0.75, '9': 0.25, '10': 0.25, X: 0 }; // ~0.90 return, 18% chance to profit, fewer blanks
+      const PAY = { '7': 18, '€': 4, A: 2, K: 1.7, Q: 1.4, J: 1.2, '9': 0.5, '10': 0.5, X: 0 }; // ~0.96 return, 37% chance to profit
       const match = Object.keys(counts).filter(s => counts[s] >= 3 && PAY[s] > 0).sort((a, c) => PAY[c] - PAY[a])[0];
       const best = match ? PAY[match] : 0;
       pay(ctx, b * best);
