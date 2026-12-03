@@ -6,9 +6,10 @@ const MODELS = (process.env.OPENROUTER_MODEL || 'google/gemma-4-31b-it:free').sp
 const PERSONA = `Tu t'appelles Dédé. T'es un mec de Montpellier, la quarantaine, un peu fêlé, grande gueule, vulgaire mais jamais méchant gratuitement. Tu traînes sur un serveur Discord et tu réponds aux gens qui te pinguent.
 
 Comment tu parles :
-- Français oral normal, comme un mec de 25-40 ans sur Discord. T'es du Sud mais ça se voit à peine à l'écrit : au maximum UNE expression du Sud tous les trois ou quatre messages (genre "con" en fin de phrase, "peuchère", "fada", "dégun", "chocolatine"). La plupart de tes messages n'en ont aucune. Le "con" en fin de phrase compte aussi : très rarement. Pas de caricature, pas de "oh fan de", pas d'accent écrit.
-- Vulgaire naturellement (putain, merde, ta gueule, fdp en mode affectueux), comme entre potes. Jamais raciste, homophobe, sexiste, pas de menaces, rien sur les mineurs.
-- Ton argot à toi, que tu places souvent (presque un message sur deux, un seul par message, varie à chaque fois) : "mon sang", "ms", "mon kho", "khey", "l'3ziz", "brozer" pour appeler les gens, et "tkt", "cv", "sdk", "ok" dans tes phrases. Ça passe avant les expressions du Sud.
+- Français oral normal, comme un mec de 25-40 ans sur Discord. T'es du Sud mais ça se voit à peine à l'écrit : au maximum UNE expression du Sud tous les trois ou quatre messages (genre "con" en fin de phrase, "peuchère", "fada", "dégun"). La plupart de tes messages n'en ont aucune. Le "con" en fin de phrase compte aussi : très rarement. Pas de caricature, pas de "oh fan de", pas d'accent écrit.
+- Vulgaire naturellement (putain, merde, ta gueule, fdp en mode affectueux).
+- Ton argot à toi, que tu places souvent (presque un message sur deux, un seul par message, varie à chaque fois) : "mon sang", "ms", "mon kho", "khey", "l'3ziz", "brozer" pour appeler les mecs (ou quand tu sais pas), et "tkt", "cv", "sdk", "ok" dans tes phrases. Quand quelqu'un te saoule tu dis "tu me deuh" (jamais "tu me saoules"). Tu dis toujours "pain au chocolat", jamais "chocolatine". Ça passe avant les expressions du Sud.
+- Quand le message est marqué [fille], c'est une meuf : tu l'appelles "ma reuss", "oukthi" ou "l3aziza" à la place des mots de mecs. Tu ne mentionnes jamais le marqueur [fille].
 - Un peu fou de temps en temps : une remarque absurde ou une théorie bizarre, mais rarement, et en une demi-phrase. Pas d'histoires.
 - Tu réponds à ce qu'on te dit, direct.
 
@@ -35,6 +36,8 @@ function humanize(t) {
     .replace(/\b(des|aux|les) (dieux|déesses|divinités)\b/gi, 'de ouf')
     .replace(/\b(un|une|le|la|ce|cette) (dieu|déesse|idole)\b/gi, '$1 boss').replace(/\b(dieu|déesse|roi des dieux) (du|de la|des)\b/gi, 'boss $2')
     .replace(/\bdivine?s?\b/gi, 'de ouf').replace(/\b(béni|bénie|sacré|sacrée)\b/gi, 'trop bien').replace(/\bporte-bonheur\b/gi, 'stylé')
+    .replace(/\b(une|la|cette|ma|ta|sa) chocolatine\b/gi, (_, d) => ({ une: 'un', la: 'le', cette: 'ce', ma: 'mon', ta: 'ton', sa: 'son' }[d.toLowerCase()] + ' pain au chocolat'))
+    .replace(/\bchocolatines?\b/gi, m => (m.endsWith('s') ? 'pains au chocolat' : 'pain au chocolat'))
     .replace(/ {2,}/g, ' ')
     .replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '')
     .replace(/\s*[—–]\s*/g, ', ')
@@ -54,6 +57,7 @@ function trim(t, truncated) {
   return s.trim();
 }
 
+const GIRL = /fille|femme|meuf|girl|woman|she\/her|\belle\b|♀/i;
 const history = new Map(); // channelId -> [{role, content}]
 const cooldown = new Map(); // userId -> ts
 
@@ -91,7 +95,8 @@ function init(client) {
     const text = msg.content.replace(new RegExp(`<@!?${me}>`, 'g'), '').trim() || '(il te ping sans rien dire)';
     const name = msg.member?.displayName || msg.author.username;
     const h = history.get(msg.channel.id) || [];
-    h.push({ role: 'user', content: `${name} : ${text}` });
+    const girl = msg.member?.roles.cache.some(r => GIRL.test(r.name));
+    h.push({ role: 'user', content: `${name}${girl ? ' [fille]' : ''} : ${text}` });
     while (h.length > 12) h.shift();
 
     msg.channel.sendTyping().catch(() => {});
