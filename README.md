@@ -142,7 +142,11 @@ Pour commencer sur un serveur : `+setup`, puis `+help`.
 |---|---|
 | `+wipe <membre\|réponse\|tout>` | Remet à zéro toute la progression du jeu (argent, propriétés, chevaux, objets, boosts, temps de recharge) d'un membre ou de tout le monde. Les niveaux et les stats sont gardés. |
 | `+balance [membre\|réponse]` | Carte de ton solde. |
-| `+cashapp [membre\|réponse]` | Écran d'accueil de ton argent : solde, banque, niveau, messages, vocal, classement, réputation. |
+| `+cashapp [membre\|réponse]` | Écran d'accueil Cash App : solde, niveau, messages, vocal, rang. Réservé aux clients Cash App. |
+| `+revolut [membre\|réponse]` | Écran d'accueil Revolut : solde, niveau, messages, vocal, rang. Réservé aux clients Revolut. |
+| `+creditagricole [membre\|réponse]` | Écran d'accueil Crédit Agricole : solde, niveau, messages, vocal, rang. Réservé aux clients Crédit Agricole. |
+| `+caissedepargne [membre\|réponse]` | Écran d'accueil Caisse d'Épargne : solde, niveau, messages, vocal, rang. Réservé aux clients Caisse d'Épargne. |
+| `+hellobank [membre\|réponse]` | Écran d'accueil Hello bank : solde, niveau, messages, vocal, rang. Réservé aux clients Hello bank. |
 | `+daily` | Récupère ta récompense quotidienne. Plus ta série est longue, plus tu gagnes. |
 | `+weekly` | Récupère ta récompense hebdomadaire. |
 | `+monthly` | Récupère ta récompense mensuelle. |

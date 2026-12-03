@@ -178,8 +178,22 @@ async function walletCard({ user, wallet, bank, rank, away, currency }) {
   return png(c, 'balance.png');
 }
 
-/** +cashapp: light home screen with a balance card and a 2-column tile grid. */
-async function homeCard({ user, wallet, bank, currency, level, levelPct, messages, weekMessages, voiceHours, rank, total, rep, streak }) {
+// Home screen themes, one per bank. cashapp is the original look.
+const HOME = {
+  cashapp: { brand: 'MONTPELLIER', title: 'Argent', bg: C.bg, card: C.white, ink: C.ink, sub: C.sub, faint: C.faint, accent: C.green, btn: C.bg, line: C.line, icons: ICON },
+  revolut: { brand: 'MTP BANK', title: 'Accueil', bg: ['#3a2a7a', '#14102e'], card: 'rgba(255,255,255,0.09)', ink: '#ffffff', sub: 'rgba(255,255,255,0.6)', faint: 'rgba(255,255,255,0.35)', accent: '#a48bff', btn: 'rgba(255,255,255,0.14)', line: 'rgba(255,255,255,0.12)',
+    icons: { bank: '#6c4bff', arrow: '#2f80ed', chat: '#00b8d9', mic: '#9b51e0', trophy: '#f2994a', star: '#eb5757' } },
+  creditagricole: { brand: 'MTP BANK', title: 'Bonjour', bg: '#f4f5f7', card: '#ffffff', ink: '#1d2939', sub: '#667085', faint: '#98a2b3', accent: '#00855f', btn: '#eef6f2', line: '#e4e7ec',
+    icons: { bank: '#00855f', arrow: '#3a9d6e', chat: '#0f6e8c', mic: '#6aa84f', trophy: '#c79a2b', star: '#00855f' } },
+  caissedepargne: { brand: 'MTP BANK', title: 'Mes comptes', bg: '#f6f6f6', head: ['#ff5a3c', '#d6001c'], card: '#ffffff', ink: '#222222', sub: '#777777', faint: '#bbbbbb', accent: '#d6001c', btn: '#fdecee', line: '#e6e6e6',
+    icons: { bank: '#d6001c', arrow: '#f2994a', chat: '#2f80ed', mic: '#9b51e0', trophy: '#e2001a', star: '#ff5a3c' } },
+  hellobank: { brand: 'MTP BANK', title: 'Hello !', bg: '#f2f7fb', head: ['#00c3f0', '#0077c8'], card: '#ffffff', ink: '#0b2540', sub: '#6b8299', faint: '#a9bccd', accent: '#0077c8', btn: '#e6f4fb', line: '#e3ecf3',
+    icons: { bank: '#0077c8', arrow: '#00b1eb', chat: '#00a3a3', mic: '#5b6ee1', trophy: '#f2994a', star: '#00c3f0' } },
+};
+
+/** +cashapp (and +revolut, +hellobank...): home screen with a balance card and a 2-column tile grid. */
+async function homeCard({ user, wallet, bank, currency, level, levelPct, messages, weekMessages, voiceHours, rank, total, rep, streak, theme = 'cashapp' }) {
+  const T = HOME[theme] || HOME.cashapp;
   const tiles = [
     { title: 'Banque', icon: 'bank', value: `${compact(bank)} ${currency}`, sub: 'De côté' },
     { title: 'Niveau', icon: 'arrow', value: String(level), sub: `${levelPct} % vers le suivant` },
@@ -192,44 +206,48 @@ async function homeCard({ user, wallet, bank, currency, level, levelPct, message
   const H = top + Math.ceil(tiles.length / 2) * (th + gap) + 96;
   const { c, ctx } = canvas(H);
   const av = avatar(user.displayAvatarURL({ extension: 'png', size: 128 }));
-  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  if (Array.isArray(T.bg)) { const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, T.bg[0]); g.addColorStop(1, T.bg[1]); ctx.fillStyle = g; } else ctx.fillStyle = T.bg;
+  ctx.fillRect(0, 0, W, H);
+  const onHead = !!T.head;
+  if (onHead) { const g = ctx.createLinearGradient(0, 0, W, 220); g.addColorStop(0, T.head[0]); g.addColorStop(1, T.head[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 220); }
+  const strong = theme === 'cashapp' || theme === 'revolut' ? T.ink : T.accent;
 
-  text(ctx, 'MONTPELLIER', 24, 40, F(700, 11), C.green);
-  text(ctx, 'Argent', 22, 92, F(700, 30), C.ink);
+  text(ctx, T.brand, 24, 40, F(800, 11), onHead ? '#ffffff' : T.accent);
+  text(ctx, T.title, 22, 92, F(700, 30), onHead ? '#ffffff' : T.ink);
   circleAvatar(ctx, await av, 384, 58, 46);
 
   // balance card
-  rr(ctx, 18, 118, 414, 198, 24, C.white);
-  text(ctx, 'Solde cash', 40, 160, F(600, 17), C.ink);
-  text(ctx, 'Banque & stats', 392, 160, F(500, 14), C.sub, 'right');
-  chevron(ctx, 404, 155, C.faint, 5);
+  rr(ctx, 18, 118, 414, 198, 24, T.card);
+  text(ctx, 'Solde cash', 40, 160, F(600, 17), T.ink);
+  text(ctx, 'Banque & stats', 392, 160, F(500, 14), T.sub, 'right');
+  chevron(ctx, 404, 155, T.faint, 5);
   const amt = `${fmtNum(wallet)} ${currency}`;
-  text(ctx, amt, 38, 220, F(800, fit(ctx, amt, 800, 44, 22, 370)), C.ink);
+  text(ctx, amt, 38, 220, F(800, fit(ctx, amt, 800, 44, 22, 370)), strong);
   for (const [i, label] of ['Déposer', 'Retirer'].entries()) {
     const x = 38 + i * 192;
-    rr(ctx, x, 244, 182, 50, 25, C.bg);
-    text(ctx, label, x + 91, 275, F(600, 17), C.ink, 'center');
+    rr(ctx, x, 244, 182, 50, 25, T.btn);
+    text(ctx, label, x + 91, 275, F(600, 17), strong, 'center');
   }
 
   // tiles
   tiles.forEach((t, i) => {
     const x = 18 + (i % 2) * (200 + gap), y = top + Math.floor(i / 2) * (th + gap);
-    rr(ctx, x, y, 200, th, 22, C.white);
-    text(ctx, t.title, x + 22, y + 38, F(600, 17), C.ink, 'left', 140);
-    chevron(ctx, x + 176, y + 33, C.faint, 5);
-    ctx.beginPath(); ctx.arc(x + 46, y + 84, 24, 0, Math.PI * 2); ctx.fillStyle = ICON[t.icon] || C.green; ctx.fill();
+    rr(ctx, x, y, 200, th, 22, T.card);
+    text(ctx, t.title, x + 22, y + 38, F(600, 17), T.ink, 'left', 140);
+    chevron(ctx, x + 176, y + 33, T.faint, 5);
+    ctx.beginPath(); ctx.arc(x + 46, y + 84, 24, 0, Math.PI * 2); ctx.fillStyle = T.icons[t.icon] || T.accent; ctx.fill();
     glyph(ctx, t.icon, x + 46, y + 84, '#ffffff', 10);
-    text(ctx, t.value, x + 22, y + 140, F(800, fit(ctx, t.value, 800, 22, 14, 160)), C.ink);
-    text(ctx, t.sub, x + 22, y + 162, F(500, 13), C.sub, 'left', 160);
+    text(ctx, t.value, x + 22, y + 140, F(800, fit(ctx, t.value, 800, 22, 14, 160)), T.ink);
+    text(ctx, t.sub, x + 22, y + 162, F(500, 13), T.sub, 'left', 160);
   });
 
   // tab bar
   const ty = H - 80;
-  ctx.fillStyle = C.white; ctx.fillRect(0, ty, W, 80);
-  ctx.fillStyle = C.line; ctx.fillRect(0, ty, W, 1);
-  text(ctx, `${compact(wallet)} ${currency}`, 28, ty + 44, F(700, 19), C.ink, 'left', 80);
-  [['card', 145], ['dollar', 225], ['search', 305], ['clock', 385]].forEach(([g, x]) => glyph(ctx, g, x, ty + 38, C.faint, 11));
-  rr(ctx, 155, H - 12, 140, 5, 2.5, C.ink);
+  ctx.fillStyle = Array.isArray(T.bg) ? 'rgba(10,8,30,0.6)' : T.card; ctx.fillRect(0, ty, W, 80);
+  ctx.fillStyle = T.line; ctx.fillRect(0, ty, W, 1);
+  text(ctx, `${compact(wallet)} ${currency}`, 28, ty + 44, F(700, 19), T.ink, 'left', 80);
+  [['card', 145], ['dollar', 225], ['search', 305], ['clock', 385]].forEach(([g, x]) => glyph(ctx, g, x, ty + 38, T.faint, 11));
+  rr(ctx, 155, H - 12, 140, 5, 2.5, T.ink);
 
   return png(c, 'money.png');
 }

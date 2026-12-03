@@ -50,10 +50,21 @@ module.exports = [
       ctx.send({ files: [await walletCard({ user: m.user, wallet: r.wallet, bank: r.bank, rank, away, currency: cur(ctx) })] });
     },
   },
-  {
-    name: 'cashapp', aliases: ['app', 'home', 'money-app'], usage: '[membre|réponse]', cooldown: 3, description: 'Écran d\'accueil de ton argent : solde, banque, niveau, messages, vocal, classement, réputation.',
+  ...[
+    ['cashapp', 'Cash App', ['app', 'home', 'money-app']],
+    ['revolut', 'Revolut', ['revo']],
+    ['creditagricole', 'Crédit Agricole', ['credit', 'agricole']],
+    ['caissedepargne', "Caisse d'Épargne", ['caisse', 'cde']],
+    ['hellobank', 'Hello bank!', ['hello']],
+  ].map(([key, label, aliases]) => ({
+    name: key, aliases, usage: '[membre|réponse]', cooldown: 3, description: `Écran d'accueil ${label} : solde, banque, niveau, messages, vocal, classement, réputation. Réservé aux clients ${label}.`,
     async run(ctx) {
       const m = await ctx.target({ self: true });
+      const acc = members.get(ctx.guild.id, m.id).data.bankAcc;
+      if (acc?.key !== key) {
+        if (m.id !== ctx.author.id) return ctx.fail(`${m.displayName} n'est pas client ${label}.`);
+        return ctx.fail(acc ? `T'es client ${require('../lib/bankCards').BANKS[acc.key].name}, pas ${label}. Utilise \`${ctx.prefix}${acc.key}\` ou change avec \`${ctx.prefix}switchbank ${key}\`.` : `Réservé aux clients ${label}. Ouvre un compte avec \`${ctx.prefix}createaccount ${key}\`.`);
+      }
       ctx.client.flushVoice?.(m);
       const { activity } = require('../lib/db');
       const r = members.get(ctx.guild.id, m.id);
@@ -62,10 +73,10 @@ module.exports = [
         user: m.user, wallet: r.wallet, bank: r.bank, currency: cur(ctx),
         level: lv.level, levelPct: Math.round((lv.current / lv.needed) * 100),
         messages: r.messages, weekMessages: activity.sum(ctx.guild.id, m.id, 7).messages, voiceHours: (r.voice / 3600).toFixed(1),
-        rank: members.rank(ctx.guild.id, m.id, 'networth'), total: ctx.guild.memberCount, rep: r.data.rep || 0, streak: r.data.streak || 0,
+        rank: members.rank(ctx.guild.id, m.id, 'networth'), total: ctx.guild.memberCount, rep: r.data.rep || 0, streak: r.data.streak || 0, theme: key,
       })] });
     },
-  },
+  })),
   {
     name: 'daily', description: 'Récupère ta récompense quotidienne. Plus ta série est longue, plus tu gagnes.',
     async run(ctx) {
