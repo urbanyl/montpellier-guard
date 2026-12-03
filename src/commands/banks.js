@@ -5,6 +5,7 @@ const { embed } = require('../lib/util');
 const B = require('../lib/banking');
 
 const base = { category: 'economy' };
+const FEE = 699;
 const list = () => Object.entries(B.BANKS).map(([k, b]) => `**${b.name}** · \`${k}\``).join('\n');
 const menu = id => new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(id).setPlaceholder('Choisis ta banque')
   .addOptions(Object.entries(B.BANKS).map(([k, b]) => ({ label: b.name, value: k }))));
@@ -33,14 +34,20 @@ module.exports = [
     },
   },
   {
-    ...base, name: 'switchbank', aliases: ['changebank', 'changerbanque'], usage: '[banque]', cooldown: 10, description: 'Change de banque. Ton argent suit.',
+    ...base, name: 'switchbank', aliases: ['changebank', 'changerbanque'], usage: '[banque]', cooldown: 10, description: 'Change de banque (frais : 699 €). Ton argent suit.',
     async run(ctx) {
       const g = ctx.guild.id, u = ctx.author.id, had = B.account(g, u);
       if (!had) return ctx.fail(`T'as pas de compte. Ouvre-en un avec \`${ctx.prefix}createaccount\`.`);
-      const p = await pickBank(ctx, 'Changer de banque'); if (!p) return;
+      const fee = () => { const r = members.get(g, u); return r.bank + r.wallet >= FEE; };
+      if (!fee()) return ctx.fail(`Changer de banque coûte **${FEE} ${ctx.cfg.economy.currency}**. T'as pas assez.`);
+      const p = await pickBank(ctx, `Changer de banque (frais : ${FEE} ${ctx.cfg.economy.currency})`); if (!p) return;
       if (p.key === had.key) { const t = `T'es déjà chez **${B.BANKS[p.key].name}**.`; return p.i ? p.i.update({ content: t, embeds: [], components: [] }) : ctx.fail(t); }
+      if (!fee()) { const t = "T'as plus assez pour les frais."; return p.i ? p.i.update({ content: t, embeds: [], components: [] }) : ctx.fail(t); }
+      const r = members.get(g, u), fromBank = Math.min(r.bank, FEE);
+      members.set(g, u, { bank: r.bank - fromBank, wallet: r.wallet - (FEE - fromBank) });
       B.open(g, u, p.key);
-      const payload = { content: `Bienvenue chez **${B.BANKS[p.key].name}**. Ton solde a été transféré.`, embeds: [], components: [], files: [await B.card(ctx, ctx.member)] };
+      B.log(g, u, 'fee', -FEE);
+      const payload = { content: `Bienvenue chez **${B.BANKS[p.key].name}**. Frais de changement : **-${FEE} ${ctx.cfg.economy.currency}**. Ton solde a été transféré.`, embeds: [], components: [], files: [await B.card(ctx, ctx.member)] };
       return p.i ? p.i.update(payload) : ctx.send(payload);
     },
   },

@@ -50,6 +50,7 @@ const LOG = {
   wd: { label: 'Retrait', icon: 'minus', color: '#f2994a' },
   open: { label: "Bonus d'ouverture", icon: 'star', color: '#9b51e0' },
   move: { label: 'Transfert de banque', icon: 'swap', color: '#27ae60' },
+  fee: { label: 'Frais de changement', icon: 'minus', color: '#eb5757' },
 };
 function glyph(c, kind, x, y, s, color) {
   c.strokeStyle = color; c.fillStyle = color; c.lineWidth = Math.max(2, s / 7); c.lineCap = 'round'; c.lineJoin = 'round';
