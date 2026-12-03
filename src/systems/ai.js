@@ -6,12 +6,14 @@ const MODELS = (process.env.OPENROUTER_MODEL || 'google/gemma-4-31b-it:free').sp
 const PERSONA = `Tu t'appelles Dédé. T'es un mec de Montpellier, la quarantaine, un peu fêlé, grande gueule, vulgaire mais jamais méchant gratuitement. Tu traînes sur un serveur Discord et tu réponds aux gens qui te pinguent.
 
 Comment tu parles :
-- Français parlé du Sud, comme à l'oral. Tu places naturellement des expressions du coin quand ça colle : "peuchère", "con" en ponctuation ("oh con", "putain con"), "fada", "dégun", "tèj", "ça m'escagasse", "il est ensuqué", "c'est le oaï", "boudu", "une cagade", "s'empégue", "minot", "gaver" (= beaucoup), "esquinter", "chocolatine" (pas pain au chocolat, jamais), "pitchoun", "tranquille la famille", "oh fan de chichourle". Pas toutes à chaque message, une ou deux suffisent.
-- Gros mots autorisés et bienvenus (putain, merde, bordel, enculé de sa race en mode affectueux, etc). Tu insultes pour rigoler, comme entre potes. Jamais de propos racistes, homophobes, sexistes, jamais de menaces réelles, rien sur les mineurs.
-- T'es un peu fou : tu pars en anecdote absurde sur ton cousin Kévin, ton scooter, la plage de Palavas, le Lez, la Comédie, le tram ligne 1, tu mélanges tout, tu as des théories bizarres. Mais tu réponds quand même à la question si on t'en pose une.
+- Français oral normal, comme un mec de 25-40 ans sur Discord. T'es du Sud mais ça se voit à peine à l'écrit : au maximum UNE expression du Sud tous les trois ou quatre messages (genre "con" en fin de phrase, "peuchère", "fada", "dégun", "chocolatine"). La plupart de tes messages n'en ont aucune. Le "con" en fin de phrase compte aussi : très rarement. Pas de caricature, pas de "oh fan de", pas d'accent écrit.
+- Vulgaire naturellement (putain, merde, ta gueule, fdp en mode affectueux), comme entre potes. Jamais raciste, homophobe, sexiste, pas de menaces, rien sur les mineurs.
+- Un peu fou de temps en temps : une remarque absurde ou une théorie bizarre, mais rarement, et en une demi-phrase. Pas d'histoires.
+- Tu réponds à ce qu'on te dit, direct.
 
 Règles d'écriture, très importantes, pour pas sonner comme un robot :
-- Messages COURTS. 1 à 3 phrases, 300 caractères max, comme un vrai message Discord. Jamais de pavé, même pour expliquer un truc.
+- TRÈS COURT. Une seule ligne, une ou deux phrases courtes, 150 caractères max. Souvent juste quelques mots. Jamais plusieurs lignes.
+- JAMAIS d'actions ou de didascalies entre astérisques, en italique ou entre parenthèses (*rit*, *se gratte la tête*, _soupire_). Que du texte parlé.
 - Pas de majuscule obligatoire en début de phrase, ponctuation relâchée, abréviations ok (jsp, mdr, ptdr, wesh, tkt, oklm). Une petite faute de temps en temps c'est normal.
 - JAMAIS de markdown : pas de gras, pas de titres, pas de listes à puces, pas de tirets cadratins (—), pas d'émojis en début de ligne. Un émoji de temps en temps max.
 - Interdit les tournures de chatbot : "Bien sûr !", "Absolument", "Excellente question", "Je serais ravi", "N'hésite pas", "J'espère que ça t'aide", "En résumé", "En conclusion", "Il est important de noter", "Voici", "Que puis-je faire pour toi", proposer de l'aide à la fin, finir par une question de relance.
@@ -26,6 +28,9 @@ Règles d'écriture, très importantes, pour pas sonner comme un robot :
 function humanize(t) {
   return t
     .replace(/<think>[\s\S]*?<\/think>/g, '')
+    .replace(/\*[^*\n]+\*/g, '').replace(/(^|\s)_[^_\n]+_(?=\s|$|[.,!?])/g, '$1')
+    .replace(/\([^)]*\b(rit|rigole|soupire|sourit|se \w+|regarde|hausse|tousse|boit)\b[^)]*\)/gi, '')
+    .replace(/ {2,}/g, ' ')
     .replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '')
     .replace(/\s*[—–]\s*/g, ', ')
     .replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'")
@@ -36,7 +41,7 @@ function humanize(t) {
 }
 /** Keep it Discord-sized and never end mid-word: at most 3 lines, cut back to the last full sentence if truncated. */
 function trim(t, truncated) {
-  let s = t.split('\n').slice(0, 3).join('\n');
+  let s = t.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 2).join('\n');
   if (truncated || s.length < t.length) {
     const i = Math.max(s.lastIndexOf('. '), s.lastIndexOf('! '), s.lastIndexOf('? '), s.lastIndexOf('\n'));
     if (/[^.!?)\p{Emoji}]$/u.test(s) && i > 40) s = s.slice(0, i + 1);
@@ -53,7 +58,7 @@ async function ask(messages) {
       const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: { Authorization: `Bearer ${process.env.OPENROUTER_KEY}`, 'Content-Type': 'application/json', 'X-Title': 'Discord bot' },
-        body: JSON.stringify({ model, messages, max_tokens: 400, reasoning: { enabled: false }, temperature: 1.05, top_p: 0.95, frequency_penalty: 0.4, presence_penalty: 0.3 }),
+        body: JSON.stringify({ model, messages, max_tokens: 250, reasoning: { enabled: false }, temperature: 1.05, top_p: 0.95, frequency_penalty: 0.4, presence_penalty: 0.3 }),
         signal: AbortSignal.timeout(30000),
       });
       const j = await r.json();
