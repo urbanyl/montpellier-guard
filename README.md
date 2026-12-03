@@ -41,6 +41,10 @@ Les données sont dans `data/montpellier.db`, créé tout seul au premier lancem
 
 Pour commencer sur un serveur : `+setup`, puis `+help`.
 
+## Dédé, l'IA du serveur
+
+Ping le bot ou réponds à un de ses messages et Dédé te répond. Il faut une clé [OpenRouter](https://openrouter.ai) dans `OPENROUTER_KEY` (`.env`). Les modèles gratuits marchent. Sans clé, Dédé reste muet.
+
 ## Commandes
 
 ### Modération
