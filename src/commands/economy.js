@@ -171,23 +171,31 @@ module.exports = [
   {
     name: 'deposit', aliases: ['dep', 'd'], usage: '<montant|tout>', description: 'Mets ton cash à la banque.',
     async run(ctx) {
+      const BK = require('../lib/banking');
+      const acc = BK.account(ctx.guild.id, ctx.author.id);
+      if (!acc) return ctx.fail(`Il te faut un compte en banque. Ouvre-le avec \`${ctx.prefix}createaccount\` (Revolut, Cash App, Crédit Agricole, Caisse d'Épargne, Hello bank).`);
       const r = members.get(ctx.guild.id, ctx.author.id);
       const a = parseAmount(ctx.args[0], r.wallet);
       if (!a || a < 1) return ctx.usage();
       if (a > r.wallet) return ctx.fail('T\'as pas autant de cash.');
       members.set(ctx.guild.id, ctx.author.id, { wallet: r.wallet - a, bank: r.bank + a });
-      ctx.ok(`T\'as déposé **${money(ctx, a)}**.`);
+      BK.log(ctx.guild.id, ctx.author.id, 'dep', a);
+      ctx.send({ content: `T'as déposé **${money(ctx, a)}** chez **${BK.BANKS[acc.key].name}**.`, files: [await BK.card(ctx, ctx.member)] });
     },
   },
   {
     name: 'withdraw', aliases: ['with', 'wd'], usage: '<montant|tout>', description: 'Retire de l\'argent de la banque.',
     async run(ctx) {
+      const BK = require('../lib/banking');
+      const acc = BK.account(ctx.guild.id, ctx.author.id);
+      if (!acc) return ctx.fail(`Il te faut un compte en banque. Ouvre-le avec \`${ctx.prefix}createaccount\`, ton argent déjà en banque y sera.`);
       const r = members.get(ctx.guild.id, ctx.author.id);
       const a = parseAmount(ctx.args[0], r.bank);
       if (!a || a < 1) return ctx.usage();
       if (a > r.bank) return ctx.fail('T\'as pas autant à la banque.');
       members.set(ctx.guild.id, ctx.author.id, { wallet: r.wallet + a, bank: r.bank - a });
-      ctx.ok(`T\'as retiré **${money(ctx, a)}**.`);
+      BK.log(ctx.guild.id, ctx.author.id, 'wd', -a);
+      ctx.send({ content: `T'as retiré **${money(ctx, a)}** de **${BK.BANKS[acc.key].name}**.`, files: [await BK.card(ctx, ctx.member)] });
     },
   },
   {

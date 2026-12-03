@@ -5,7 +5,7 @@ const { embed, fmtNum, compact } = require('../lib/util');
 const E = require('../lib/estate');
 
 // members.data keys that are game progress (everything else in data is a stat or profile info and stays).
-const GAME_KEYS = ['inv', 'home', 'horse', 'bar', 'pochon', 'streak', 'lastDaily'];
+const GAME_KEYS = ['bankLog', 'inv', 'home', 'horse', 'bar', 'pochon', 'streak', 'lastDaily'];
 
 function wipeMember(g, u, start) {
   members.set(g, u, { wallet: start, bank: 0 });

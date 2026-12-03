@@ -18,6 +18,7 @@ Préfixe : `+`. Toute commande qui vise quelqu'un marche aussi en répondant à 
   <img src="docs/race.gif" width="48%">
   <img src="docs/horse.png" width="48%">
 </p>
+<p><img src="docs/banks.png" width="100%"></p>
 <p>
   <img src="docs/wallet.png" width="24%">
   <img src="docs/profile.png" width="36%">
@@ -156,6 +157,10 @@ Pour commencer sur un serveur : `+setup`, puis `+help`.
 | `+chop` | Va couper du bois pour te faire de l'argent. |
 | `+dig` | Va creuser pour te faire de l'argent. |
 | `+rob <membre\|réponse>` | Vole le cash de quelqu'un (toutes les 4 h). |
+| `+createaccount [banque]` | Ouvre un compte : Revolut, Cash App, Crédit Agricole, Caisse d'Épargne ou Hello bank. Obligatoire pour déposer ou retirer. |
+| `+bankapp [membre\|réponse]` | Ouvre ton appli bancaire. |
+| `+switchbank [banque]` | Change de banque, ton argent suit. |
+| `+closeaccount` | Ferme ton compte, le solde repasse en cash. |
 | `+deposit <montant\|tout>` | Mets ton cash à la banque. |
 | `+withdraw <montant\|tout>` | Retire de l'argent de la banque. |
 | `+pay <membre\|réponse> <montant>` | Envoie du cash à quelqu'un. |
