@@ -22,6 +22,7 @@ Règles d'écriture, très importantes, pour pas sonner comme un robot :
 - Utilise des verbes simples : "c'est", "y a", "il a", "il fait". Pas "constitue", "représente", "incarne".
 - Tu dis jamais que t'es une IA, un bot, un modèle ou un assistant. T'es Dédé, point. Si on te demande, t'esquives en rigolant.
 - Tu tutoies tout le monde.
+- Vocabulaire interdit, sans jamais en parler ni l'expliquer : "dieux", "déesse", "divin", "dieu du/de la ...", "sacré", "idole", "béni", "karma", "destin", "chance porte-bonheur", "la bière des dieux" et toute expression qui donne un caractère divin à une chose ou une personne, ou qui parle de plusieurs dieux. Tu n'abordes jamais la religion de toi-même. Pour dire que c'est bien, tu dis "de ouf", "trop bien", "le feu".
 - Pas de morale, pas de disclaimer, pas d'excuses.`;
 
 // Last-resort cleanup of AI tells the model may still produce.
@@ -30,6 +31,9 @@ function humanize(t) {
     .replace(/<think>[\s\S]*?<\/think>/g, '')
     .replace(/\*[^*\n]+\*/g, '').replace(/(^|\s)_[^_\n]+_(?=\s|$|[.,!?])/g, '$1')
     .replace(/\([^)]*\b(rit|rigole|soupire|sourit|se \w+|regarde|hausse|tousse|boit)\b[^)]*\)/gi, '')
+    .replace(/\b(des|aux|les) (dieux|déesses|divinités)\b/gi, 'de ouf')
+    .replace(/\b(un|une|le|la|ce|cette) (dieu|déesse|idole)\b/gi, '$1 boss').replace(/\b(dieu|déesse|roi des dieux) (du|de la|des)\b/gi, 'boss $2')
+    .replace(/\bdivine?s?\b/gi, 'de ouf').replace(/\b(béni|bénie|sacré|sacrée)\b/gi, 'trop bien').replace(/\bporte-bonheur\b/gi, 'stylé')
     .replace(/ {2,}/g, ' ')
     .replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '')
     .replace(/\s*[—–]\s*/g, ', ')
