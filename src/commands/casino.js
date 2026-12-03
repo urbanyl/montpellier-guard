@@ -260,9 +260,14 @@ module.exports = [
     async run(ctx) {
       const b = await bet(ctx); if (!b) return;
       const W = [0, 0.5, 0.2, 1.5, 0.2, 0, 2, 0.5, 0, 0.2, 1, 5]; // ~0.92 return, 25% chance to profit, 25% total loss
-      const index = rand(0, W.length - 1), m = W[index];
+      // purely random: every slice has exactly the same chance (crypto RNG), the wheel shows each value twice
+      const segs = [...W, ...W], idx = require('crypto').randomInt(segs.length), m = segs[idx];
       pay(ctx, b * m);
-      result(ctx, 'wheelCard', b, Math.floor(b * m) - b, { segments: W, index, landed: m });
+      const d = Math.floor(b * m) - b;
+      const { file, ms } = require('../lib/wheelAnim').wheelGif({ segs, idx, win: d > 0, resultText: d > 0 ? '+' + $(ctx, d) : d < 0 ? '-' + $(ctx, -d) : 'Remboursé' });
+      const msg = await ctx.send({ files: [file] });
+      const txt = d > 0 ? `t'as gagné **${$(ctx, d)}**.` : d < 0 ? `t'as perdu **${$(ctx, -d)}**.` : 'mise remboursée.';
+      setTimeout(() => msg?.edit({ content: `Roue : **x${m}** · ${txt}` }).catch(() => {}), ms);
     },
   },
   {
