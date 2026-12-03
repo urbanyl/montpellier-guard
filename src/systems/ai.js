@@ -85,7 +85,7 @@ async function ask(messages) {
         method: 'POST',
         headers: { Authorization: `Bearer ${process.env.OPENROUTER_KEY}`, 'Content-Type': 'application/json', 'X-Title': 'Discord bot' },
         body: JSON.stringify({ model, messages, max_tokens: 250, reasoning: { enabled: false }, temperature: 1.05, top_p: 0.95, frequency_penalty: 0.4, presence_penalty: 0.3 }),
-        signal: AbortSignal.timeout(30000),
+        signal: AbortSignal.timeout(12000),
       });
       const j = await r.json();
       const out = j.choices?.[0]?.message?.content;
