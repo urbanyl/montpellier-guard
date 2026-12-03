@@ -49,7 +49,7 @@ module.exports = [
     async run(ctx) {
       const m = (await ctx.target()) || ctx.member;
       if (!B.account(ctx.guild.id, m.id)) return ctx.fail(m.id === ctx.author.id ? `T'as pas de compte. Ouvre-en un avec \`${ctx.prefix}createaccount\`.` : `${m.displayName} n'a pas de compte en banque.`);
-      ctx.send({ files: [await B.card(ctx, m)] });
+      B.panel(ctx, m, 'bank');
     },
   },
   {

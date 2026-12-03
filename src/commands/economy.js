@@ -43,6 +43,8 @@ module.exports = [
     name: 'balance', aliases: ['bal', 'money', 'cash', 'wallet'], usage: '[membre|réponse]', description: 'Carte de ton solde.',
     async run(ctx) {
       const m = await ctx.target({ self: true });
+      const BK = require('../lib/banking');
+      if (BK.account(ctx.guild.id, m.id)) return BK.panel(ctx, m, 'bank');
       const r = members.get(ctx.guild.id, m.id);
       const rank = members.rank(ctx.guild.id, m.id, 'networth');
       const above = rank > 1 ? members.top(ctx.guild.id, 'networth', 1, rank - 2)[0] : null;
@@ -65,16 +67,7 @@ module.exports = [
         if (m.id !== ctx.author.id) return ctx.fail(`${m.displayName} n'est pas client ${label}.`);
         return ctx.fail(acc ? `T'es client ${require('../lib/bankCards').BANKS[acc.key].name}, pas ${label}. Utilise \`${ctx.prefix}${acc.key}\` ou change avec \`${ctx.prefix}switchbank ${key}\`.` : `Réservé aux clients ${label}. Ouvre un compte avec \`${ctx.prefix}createaccount ${key}\`.`);
       }
-      ctx.client.flushVoice?.(m);
-      const { activity } = require('../lib/db');
-      const r = members.get(ctx.guild.id, m.id);
-      const lv = levelFromXp(r.xp);
-      ctx.send({ files: [await homeCard({
-        user: m.user, wallet: r.wallet, bank: r.bank, currency: cur(ctx),
-        level: lv.level, levelPct: Math.round((lv.current / lv.needed) * 100),
-        messages: r.messages, weekMessages: activity.sum(ctx.guild.id, m.id, 7).messages, voiceHours: (r.voice / 3600).toFixed(1),
-        rank: members.rank(ctx.guild.id, m.id, 'networth'), total: ctx.guild.memberCount, rep: r.data.rep || 0, streak: r.data.streak || 0, theme: key,
-      })] });
+      return require('../lib/banking').panel(ctx, m, 'home');
     },
   })),
   {
