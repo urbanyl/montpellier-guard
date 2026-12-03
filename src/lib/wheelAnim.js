@@ -15,9 +15,8 @@ let bgc;
 function bg() {
   if (bgc) return bgc;
   bgc = createCanvas(W, H); const x = bgc.getContext('2d');
-  const g = x.createRadialGradient(CX, CY, 40, CX, CY, 420); g.addColorStop(0, '#0f2a17'); g.addColorStop(1, '#070b0a');
+  const g = x.createRadialGradient(CX, CY, 40, CX, CY, 420); g.addColorStop(0, '#0c1a12'); g.addColorStop(1, '#0c1a12');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(120,255,150,${Math.random() * 0.12})`; x.fillRect(Math.random() * W, Math.random() * H, 1, 1); }
   return bgc;
 }
 
@@ -81,20 +80,21 @@ function wheelGif({ segs, idx, resultText, win }) {
   const n = segs.length, s = (Math.PI * 2) / n;
   const end = -(idx + 0.5) * s + (Math.random() - 0.5) * s * 0.7 - Math.PI * 2 * 4;
   const start = Math.random() * Math.PI * 2;
-  const c = createCanvas(W, H), ctx = c.getContext('2d');
-  const frames = [], delays = [], N = 46;
+  const SC = 0.7, OW = Math.round(W * SC), OH = Math.round(H * SC);
+  const c = createCanvas(OW, OH), ctx = c.getContext('2d'); ctx.scale(SC, SC);
+  const frames = [], delays = [], N = 22;
   for (let f = 0; f <= N; f++) {
     const t = f / N, e = 1 - (1 - t) ** 3;
     draw(ctx, segs, start + (end - start) * e, 'DICE', null);
-    frames.push(ctx.getImageData(0, 0, W, H).data); delays.push(f < N * 0.6 ? 40 : 40 + (f - N * 0.6) * 9);
+    frames.push(ctx.getImageData(0, 0, OW, OH).data); delays.push(f < N * 0.5 ? 50 : 50 + (f - N * 0.5) * 16);
   }
   const m = segs[idx];
   draw(ctx, segs, end, label(m), resultText, win ? '#39ff6a' : '#ff2d55', m);
-  frames.push(ctx.getImageData(0, 0, W, H).data); delays.push(60000);
-  const picks = [0, 12, 30, frames.length - 1], sample = new Uint8ClampedArray(W * H * 4 * picks.length);
-  picks.forEach((p, i) => sample.set(frames[p], i * W * H * 4));
-  const palette = quantize(sample, 256), gif = GIFEncoder();
-  frames.forEach((fr, i) => gif.writeFrame(applyPalette(fr, palette), W, H, { palette, delay: delays[i], repeat: -1 }));
+  frames.push(ctx.getImageData(0, 0, OW, OH).data); delays.push(60000);
+  const picks = [0, 8, 18, frames.length - 1], sample = new Uint8ClampedArray(OW * OH * 4 * picks.length);
+  picks.forEach((p, i) => sample.set(frames[p], i * OW * OH * 4));
+  const palette = quantize(sample, 64), gif = GIFEncoder();
+  frames.forEach((fr, i) => gif.writeFrame(applyPalette(fr, palette), OW, OH, { palette, delay: delays[i], repeat: -1 }));
   gif.finish();
   return { file: new AttachmentBuilder(Buffer.from(gif.bytes()), { name: 'wheel.gif' }), ms: delays.slice(0, -1).reduce((a, b) => a + b, 0) };
 }
