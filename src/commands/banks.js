@@ -27,8 +27,8 @@ module.exports = [
       const g = ctx.guild.id, u = ctx.author.id, had = B.account(g, u);
       if (had) return ctx.fail(`T'as déjà un compte chez **${B.BANKS[had.key].name}**. Pour changer : \`${ctx.prefix}switchbank\`.`);
       const p = await pickBank(ctx, 'Ouvrir un compte'); if (!p) return;
-      B.open(g, u, p.key);
-      const payload = { content: `Compte ouvert chez **${B.BANKS[p.key].name}**. Tu peux maintenant faire \`${ctx.prefix}deposit\`.`, embeds: [], components: [], files: [await B.card(ctx, ctx.member)] };
+      const acc = B.open(g, u, p.key);
+      const payload = { content: `Compte ouvert chez **${B.BANKS[p.key].name}**.${acc.bonus ? ` Cadeau de bienvenue : **+${acc.bonus} ${ctx.cfg.economy.currency}** sur ton compte.` : ''} Tu peux maintenant faire \`${ctx.prefix}deposit\`.`, embeds: [], components: [], files: [await B.card(ctx, ctx.member)] };
       return p.i ? p.i.update(payload) : ctx.send(payload);
     },
   },

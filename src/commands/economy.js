@@ -55,8 +55,8 @@ module.exports = [
         });
         const i = await pick?.awaitMessageComponent({ filter: x => x.user.id === ctx.author.id, time: 60000 }).catch(() => null);
         if (!i) return pick?.edit({ components: [] }).catch(() => {});
-        BK.open(ctx.guild.id, m.id, i.values[0]);
-        await i.update({ content: `Compte ouvert chez **${BK.BANKS[i.values[0]].name}**.`, embeds: [], components: [] });
+        const acc = BK.open(ctx.guild.id, m.id, i.values[0]);
+        await i.update({ content: `Compte ouvert chez **${BK.BANKS[i.values[0]].name}**.${acc.bonus ? ` Cadeau de bienvenue : **+${acc.bonus} ${cur(ctx)}** sur ton compte.` : ''}`, embeds: [], components: [] });
         return BK.panel(ctx, m, 'bank');
       }
       const r = members.get(ctx.guild.id, m.id);

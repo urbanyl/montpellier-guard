@@ -48,7 +48,7 @@ const when = t => {
 const LOG = {
   dep: { label: 'Dépôt de cash', icon: 'plus', color: '#2f80ed' },
   wd: { label: 'Retrait', icon: 'minus', color: '#f2994a' },
-  open: { label: 'Ouverture du compte', icon: 'star', color: '#9b51e0' },
+  open: { label: "Bonus d'ouverture", icon: 'star', color: '#9b51e0' },
   move: { label: 'Transfert de banque', icon: 'swap', color: '#27ae60' },
 };
 function glyph(c, kind, x, y, s, color) {

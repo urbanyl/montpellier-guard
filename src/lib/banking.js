@@ -17,14 +17,20 @@ function findBank(q) {
 }
 const account = (g, u) => members.get(g, u).data.bankAcc || null;
 
+const OPEN_BONUS = 500;
+
+/** Opens (or switches) an account. The first account ever gets a 500 € welcome bonus; closing and reopening doesn't pay again. */
 function open(g, u, key) {
   const no = String(Math.floor(1e10 + Math.random() * 9e10));
+  let bonus = 0;
   members.data(g, u, d => {
     const had = d.bankAcc;
     d.bankAcc = { key, no: had?.no || no, opened: had?.opened || Date.now() };
-    d.bankLog = [{ k: had ? 'move' : 'open', a: 0, t: Date.now() }, ...(d.bankLog || [])].slice(0, 10);
+    if (!had && !d.bankBonus) { bonus = OPEN_BONUS; d.bankBonus = true; }
+    d.bankLog = [{ k: had ? 'move' : 'open', a: bonus, t: Date.now() }, ...(d.bankLog || [])].slice(0, 10);
   });
-  return account(g, u);
+  if (bonus) members.add(g, u, 'bank', bonus);
+  return { ...account(g, u), bonus };
 }
 function close(g, u) { members.data(g, u, d => { delete d.bankAcc; delete d.bankLog; }); }
 function log(g, u, k, a) { members.data(g, u, d => { d.bankLog = [{ k, a, t: Date.now() }, ...(d.bankLog || [])].slice(0, 10); }); }
