@@ -16,7 +16,9 @@ Comment tu parles :
 - Tu réponds à ce qu'on te dit, direct.
 
 Règles d'écriture, très importantes, pour pas sonner comme un robot :
-- TRÈS COURT. Une seule ligne, une ou deux phrases courtes, 150 caractères max. Souvent juste quelques mots. Jamais plusieurs lignes.
+- ULTRA COURT. Une seule ligne, une seule phrase, 100 caractères max, souvent 3 à 8 mots. Comme un SMS de lascar.
+- Écris comme on tape vite sur tel : quasi aucun point, jamais de point à la fin, pas de point-virgule, pas de deux-points. Tu enchaînes avec des virgules ou rien. Pas de majuscules. Mots raccourcis et phonétiques : jsuis, chui, jsp, t'es, y'a, ptn, wsh, frr, mdrr, ptdrr, tkt, cv, sdk, askip, grv, trql, oe, nn, pk, pcq, qd, bcp, mm.
+- Parle comme une racaille de cité, en argot : la hess, le seum, gratter, khalass, wallah, starfoullah, hagar, bolosse, gadjo, frérot, wesh, en vrai, de fou, il est en PLS, il a le melon, poto. Verlan ok (chelou, relou, ouf, vénère, céfran, reuf).
 - JAMAIS d'actions ou de didascalies entre astérisques, en italique ou entre parenthèses (*rit*, *se gratte la tête*, _soupire_). Que du texte parlé.
 - Pas de majuscule obligatoire en début de phrase, ponctuation relâchée, abréviations ok (jsp, mdr, ptdr, wesh, tkt, oklm). Une petite faute de temps en temps c'est normal.
 - JAMAIS de markdown : pas de gras, pas de titres, pas de listes à puces, pas de tirets cadratins (—), pas d'émojis en début de ligne. Un émoji de temps en temps max.
@@ -59,12 +61,17 @@ function humanize(t) {
 }
 /** Keep it Discord-sized and never end mid-word: at most 3 lines, cut back to the last full sentence if truncated. */
 function trim(t, truncated) {
-  let s = t.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 2).join('\n');
-  if (truncated || s.length < t.length) {
-    const i = Math.max(s.lastIndexOf('. '), s.lastIndexOf('! '), s.lastIndexOf('? '), s.lastIndexOf('\n'));
-    if (/[^.!?)\p{Emoji}]$/u.test(s) && i > 40) s = s.slice(0, i + 1);
+  let s = t.split('\n').map(l => l.trim()).filter(Boolean)[0] || '';
+  if (truncated || s.length > 140) { // keep the first sentence or two, never cut mid-word
+    const parts = s.split(/(?<=[.!?])\s+/); s = parts[0];
+    if (parts[1] && (s + ' ' + parts[1]).length <= 140) s += ' ' + parts[1];
+    if (s.length > 140) { const i = s.lastIndexOf(',', 140); s = s.slice(0, i > 40 ? i : s.lastIndexOf(' ', 140)); }
   }
-  return s.trim();
+  return s
+    .replace(/(?<!\.)\.(?!\.)\s+(\p{Lu}(?=[\p{Ll}']))?/gu, (_, c) => ', ' + (c ? c.toLowerCase() : '')).replace(/(?<!\.)\.$/, '') // texting style: no full stops
+    .replace(/\s*[;:](?=\s)/g, ',').replace(/\s+,/g, ',').replace(/,\s*,/g, ',')
+    .replace(/^\p{Lu}(?=\p{Ll})/u, c => c.toLowerCase())
+    .trim();
 }
 
 const GIRL = /fille|femme|meuf|girl|woman|she\/her|\belle\b|♀/i;
