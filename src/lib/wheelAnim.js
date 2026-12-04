@@ -4,7 +4,7 @@ const { AttachmentBuilder } = require('discord.js');
 const { GIFEncoder, quantize, applyPalette } = require('gifenc');
 require('./cards'); // registers Inter
 
-const W = 520, H = 360, CX = W / 2, CY = 280, R = 240, HUB = 82;
+const W = 520, H = 292, CX = W / 2, CY = 280, R = 240, HUB = 82;
 const F = (w, s) => `${w} ${s}px Inter`;
 const COL = { 0: '#ff2d55', 0.2: '#e01fd0', 0.5: '#8b3dff', 1: '#2f6bff', 1.5: '#00c2ff', 2: '#13e0a0', 5: '#ffd60a' };
 const col = m => COL[m] || '#39ff6a';
@@ -51,28 +51,8 @@ function draw(ctx, segs, theta, hub, sub, glow, hit) {
   ctx.fillStyle = '#39ff6a'; ctx.shadowColor = '#39ff6a'; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0;
   // hub text
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  if (hub === 'DICE') dice(ctx, CX, CY - 40);
-  else { ctx.shadowColor = glow; ctx.shadowBlur = 16; ctx.font = F(900, 40); ctx.fillStyle = glow; ctx.fillText(hub, CX, CY - 26); ctx.shadowBlur = 0; }
+  if (hub !== 'DICE') { ctx.shadowColor = glow; ctx.shadowBlur = 16; ctx.font = F(900, 40); ctx.fillStyle = glow; ctx.fillText(hub, CX, CY - 26); ctx.shadowBlur = 0; }
   if (sub) { ctx.font = F(700, 15); ctx.fillStyle = '#c9d6cf'; ctx.fillText(sub, CX, CY - 4); }
-  // bottom bar
-  ctx.fillStyle = '#0d1311'; ctx.fillRect(0, CY + 1, W, H - CY);
-  ctx.fillStyle = '#1f2a26'; ctx.fillRect(0, CY + 1, W, 1);
-  const vals = [...new Set(segs)].sort((a, b) => a - b), cw = 62, gap = 8, x0 = CX - (vals.length * cw + (vals.length - 1) * gap) / 2;
-  vals.forEach((v, i) => {
-    const x = x0 + i * (cw + gap), y = CY + 22, on = hit === v, cc = col(v);
-    ctx.beginPath(); ctx.roundRect(x, y, cw, 32, 6); ctx.fillStyle = on ? cc : 'rgba(255,255,255,0.05)'; ctx.fill();
-    ctx.lineWidth = 1.5; ctx.strokeStyle = cc; ctx.globalAlpha = on ? 1 : 0.55; ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.font = F(800, 13); ctx.textAlign = 'center'; ctx.fillStyle = on ? '#0b0f0d' : cc; ctx.fillText(label(v), x + cw / 2, y + 21);
-  });
-}
-function dice(ctx, x, y) {
-  const sz = 54;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.18);
-  ctx.shadowColor = '#39ff6a'; ctx.shadowBlur = 18;
-  const g = ctx.createLinearGradient(-sz / 2, -sz / 2, sz / 2, sz / 2); g.addColorStop(0, '#7dff7a'); g.addColorStop(1, '#14a83a');
-  ctx.beginPath(); ctx.roundRect(-sz / 2, -sz / 2, sz, sz, 12); ctx.fillStyle = g; ctx.fill(); ctx.shadowBlur = 0;
-  ctx.fillStyle = '#fff'; [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a * 14, b * 14, 5, 0, Math.PI * 2); ctx.fill(); });
-  ctx.restore();
 }
 
 /** segs: multipliers, idx: drawn slice. Returns { file, ms } (ms = spin duration before the result shows). */
