@@ -37,12 +37,12 @@ const SORTS = {
 
 function top(g, sort, limit = 10) {
   const s = SORTS[sort] || SORTS.profit;
-  return db.prepare(`SELECT user_id, ${s.expr} AS score, data FROM members WHERE guild_id = ? AND json_extract(data, '$.casino.games') > 0 ORDER BY score DESC LIMIT ?`).all(g, limit)
+  return db.prepare(`SELECT user_id, CAST(${s.expr} AS REAL) AS score, data FROM members WHERE guild_id = ? AND json_extract(data, '$.casino.games') > 0 ORDER BY score DESC LIMIT ?`).all(g, limit)
     .map(r => ({ id: r.user_id, score: r.score, casino: JSON.parse(r.data).casino }));
 }
 
 function totals(g) {
-  return db.prepare(`SELECT COUNT(*) AS players, COALESCE(SUM(json_extract(data, '$.casino.games')), 0) AS games, COALESCE(SUM(json_extract(data, '$.casino.wagered')), 0) AS wagered, COALESCE(SUM(json_extract(data, '$.casino.paid')), 0) AS paid FROM members WHERE guild_id = ? AND json_extract(data, '$.casino.games') > 0`).get(g);
+  return db.prepare(`SELECT COUNT(*) AS players, TOTAL(json_extract(data, '$.casino.games')) AS games, TOTAL(json_extract(data, '$.casino.wagered')) AS wagered, TOTAL(json_extract(data, '$.casino.paid')) AS paid FROM members WHERE guild_id = ? AND json_extract(data, '$.casino.games') > 0`).get(g);
 }
 
 module.exports = { wager, payout, get, top, totals, SORTS };
