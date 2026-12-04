@@ -10,18 +10,9 @@ const COL = { 0: '#ff2d55', 0.2: '#e01fd0', 0.5: '#8b3dff', 1: '#2f6bff', 1.5: '
 const col = m => COL[m] || '#39ff6a';
 const label = m => (m === 0 ? '0X' : `${m}X`);
 
-// static backdrop
-let bgc;
-function bg() {
-  if (bgc) return bgc;
-  bgc = createCanvas(W, H); const x = bgc.getContext('2d');
-  const g = x.createRadialGradient(CX, CY, 40, CX, CY, 420); g.addColorStop(0, '#0c1a12'); g.addColorStop(1, '#0c1a12');
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  return bgc;
-}
 
 function draw(ctx, segs, theta, hub, sub, glow, hit) {
-  ctx.drawImage(bg(), 0, 0);
+  ctx.clearRect(0, 0, W, H);
   const n = segs.length, s = (Math.PI * 2) / n;
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, CY + 1); ctx.clip();
   // outer ring
@@ -73,8 +64,8 @@ function wheelGif({ segs, idx, resultText, win }) {
   frames.push(ctx.getImageData(0, 0, OW, OH).data); delays.push(60000);
   const picks = [0, 8, 18, frames.length - 1], sample = new Uint8ClampedArray(OW * OH * 4 * picks.length);
   picks.forEach((p, i) => sample.set(frames[p], i * OW * OH * 4));
-  const palette = quantize(sample, 64), gif = GIFEncoder();
-  frames.forEach((fr, i) => gif.writeFrame(applyPalette(fr, palette), OW, OH, { palette, delay: delays[i], repeat: -1 }));
+  const palette = quantize(sample, 64, { format: 'rgba4444', oneBitAlpha: true }), gif = GIFEncoder(), ti = palette.findIndex(p => p[3] === 0);
+  frames.forEach((fr, i) => gif.writeFrame(applyPalette(fr, palette, 'rgba4444'), OW, OH, { palette, delay: delays[i], repeat: -1, transparent: ti >= 0, transparentIndex: Math.max(0, ti), dispose: 2 }));
   gif.finish();
   return { file: new AttachmentBuilder(Buffer.from(gif.bytes()), { name: 'wheel.gif' }), ms: delays.slice(0, -1).reduce((a, b) => a + b, 0) };
 }
