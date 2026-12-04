@@ -41,7 +41,12 @@ function fmtDuration(ms, short = false) {
   return parts.slice(0, short ? 3 : 2).join(short ? ' ' : ' et ') || (short ? '0s' : '0 seconde');
 }
 // French formatting: 1 234 567 · 1,5 k · 2,5 M · 400 Md (milliards) · 4 000 Bn (billions)
-const fmtNum = n => Number(n || 0).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
+const fmtNum = n => {
+  n = Number(n || 0);
+  const a = Math.abs(n), U = [[1e15, ' Bd'], [1e12, ' B'], [1e9, ' Md'], [1e6, ' M']].find(([v]) => a >= v);
+  if (U) return (n / U[0][0] === undefined ? 0 : n / U[0]).toFixed(2).replace(/.?0+$/, '').replace('.', ',') + U[1];
+  return n.toLocaleString('fr-FR').replace(/[  ]/g, ' ');
+};
 const compact = n => {
   n = Number(n || 0);
   const f = (v, u) => v.toFixed(1).replace(/\.0$/, '').replace('.', ',') + u;

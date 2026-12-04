@@ -34,9 +34,10 @@ function text(c, s, x, y, font, color, align = 'left', max) {
 }
 const euros = n => {
   const v = Math.abs(n), i = Math.floor(v), d = Math.round((v - i) * 100);
-  return { int: fmtNum(i), dec: String(d).padStart(2, '0'), sign: n < 0 ? '-' : '' };
+  const big = i >= 1e6, dec = String(d).padStart(2, '0');
+  return { int: fmtNum(i), dec, d: big ? '' : `,${dec}`, sign: n < 0 ? '-' : '' };
 };
-const signed = (a, cur) => `${a >= 0 ? '+' : '-'}${fmtNum(Math.abs(a))},00 ${cur}`;
+const signed = (a, cur) => { const e = euros(a); return `${a >= 0 ? "+" : "-"}${e.int}${e.d} ${cur}`; };
 const when = t => {
   const d = new Date(t), now = new Date();
   const hh = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -109,10 +110,10 @@ async function revolut(c, o) {
   circle(c, 396, 89, 21, 'rgba(255,255,255,0.12)'); glyph(c, 'card', 396, 89, 18, '#fff');
   text(c, 'Personnel · EUR', W / 2, 205, F(500, 15), 'rgba(255,255,255,0.85)', 'center');
   const b = euros(o.balance);
-  c.font = F(700, 56); const iw = c.measureText(b.sign + b.int).width; c.font = F(700, 24); const dw = c.measureText(`,${b.dec} €`).width;
+  c.font = F(700, 56); const iw = c.measureText(b.sign + b.int).width; c.font = F(700, 24); const dw = c.measureText(`${b.d} €`).width;
   const sx = W / 2 - (iw + dw) / 2;
-  text(c, b.sign + b.int, sx, 262, F(700, 56), '#fff'); text(c, `,${b.dec} €`, sx + iw, 262, F(700, 24), '#fff');
-  const acc = `MTP BANK · Compte ${o.no}`; c.font = F(500, 14); const aw = c.measureText(acc).width;
+  text(c, b.sign + b.int, sx, 262, F(700, 56), '#fff'); text(c, `${b.d} €`, sx + iw, 262, F(700, 24), '#fff');
+  const acc = `MTP BANK · Compte ${o.no} · Espèces ${euros(Math.max(0, o.wallet)).int} €`; c.font = F(500, 14); const aw = c.measureText(acc).width;
   glyph(c, 'bank', W / 2 - aw / 2 - 4, 286, 14, '#fff'); text(c, acc, W / 2 + 10, 291, F(500, 14), 'rgba(255,255,255,0.85)', 'center');
   rr(c, 115, 325, 220, 40, 20, 'rgba(255,255,255,0.22)'); text(c, 'Comptes et Portefeuilles', W / 2, 351, F(600, 14), '#fff', 'center');
   const acts = [['plus', "Ajouter de\nl'argent"], ['swap', 'Entre mes\ncomptes'], ['bank', 'Infos'], ['dots', 'Plus']];
@@ -141,7 +142,7 @@ async function cashapp(c, o) {
   text(c, 'Solde cash', W / 2, 190, F(600, 16), 'rgba(255,255,255,0.85)', 'center');
   const b = euros(o.balance);
   text(c, `${b.sign}${b.int} €`, W / 2, 265, F(800, 64), '#fff', 'center', W - 40);
-  text(c, `Compte ${o.no}`, W / 2, 298, F(500, 14), 'rgba(255,255,255,0.8)', 'center');
+  text(c, `Compte ${o.no} · Espèces ${euros(Math.max(0, o.wallet)).int} €`, W / 2, 298, F(500, 14), 'rgba(255,255,255,0.8)', 'center');
   rr(c, 40, 330, 175, 50, 25, '#fff'); text(c, 'Ajouter', 127, 362, F(700, 17), '#00b52b', 'center');
   rr(c, 235, 330, 175, 50, 25, 'rgba(255,255,255,0.22)'); text(c, 'Retirer', 322, 362, F(700, 17), '#fff', 'center');
   rr(c, 0, 420, W, H - 420, 28, '#fff');
@@ -181,9 +182,9 @@ async function creditagricole(c, o) {
   rr(c, 22, 425, W - 44, 80, 14, '#fff');
   text(c, 'Compte de dépôt', 40, 460, F(600, 17), '#1d2939');
   const b = euros(o.balance);
-  text(c, `${b.sign}${b.int},${b.dec} €`, W - 40, 460, F(800, 19), '#00855f', 'right');
+  text(c, `${b.sign}${b.int}${b.d} €`, W - 40, 460, F(800, 19), '#00855f', 'right');
   text(c, o.no, 40, 485, F(500, 13), '#667085');
-  text(c, `Solde à venir : ${b.sign}${b.int},${b.dec} €`, W - 40, 485, F(500, 12), '#667085', 'right');
+  text(c, `Espèces : ${euros(Math.max(0, o.wallet)).int} €`, W - 40, 485, F(500, 12), '#667085', 'right');
   rr(c, 22, 518, W - 44, 115, 14, '#fff');
   [['card', 'Cartes'], ['doc', 'RIB'], ['swap', 'Virement'], ['pie', 'Budget']].forEach(([ic, l], i) => {
     const x = 70 + i * 103; rr(c, x - 27, 535, 54, 54, 10, '#eef6f2'); glyph(c, ic, x, 562, 20, '#00855f');
@@ -210,7 +211,7 @@ async function caissedepargne(c, o) {
   circle(c, 365, 86, 19, '#fff'); glyph(c, 'chart', 365, 86, 14, '#d6001c');
   circle(c, 412, 86, 19, '#fff'); glyph(c, 'bell', 412, 86, 15, '#d6001c');
   const b = euros(o.balance);
-  text(c, `${o.balance >= 0 ? '+' : '-'}${b.int},${b.dec} €`, W / 2, 205, F(800, 44), '#fff', 'center', W - 40);
+  text(c, `${o.balance >= 0 ? '+' : '-'}${b.int}${b.d} €`, W / 2, 205, F(800, 44), '#fff', 'center', W - 40);
   text(c, 'Compte individuel', W / 2, 235, F(700, 14), '#fff', 'center');
   text(c, `N° ·${o.no.slice(0, 1)}••••••${o.no.slice(-1)}`, W / 2, 255, F(500, 13), 'rgba(255,255,255,0.9)', 'center');
   mtpLogo(c, W / 2, 300, 14, 'rgba(255,255,255,0.95)');
@@ -238,7 +239,7 @@ async function caissedepargne(c, o) {
   text(c, 'Épargne disponible', 36, 715, F(700, 16), '#222');
   text(c, 'Livret A', 36, 748, F(600, 15), '#222');
   text(c, `·${o.no.slice(1, 2)}••••••${o.no.slice(-2, -1)}`, 36, 768, F(400, 12), '#777');
-  text(c, `+${fmtNum(Math.max(0, Math.floor(o.wallet)))},00 €`, W - 36, 748, F(600, 15), '#1a7f37', 'right');
+  text(c, `+${euros(Math.max(0, o.wallet)).int} €`, W - 36, 748, F(600, 15), '#1a7f37', 'right');
   text(c, 'Cash en poche', W - 36, 768, F(400, 12), '#777', 'right');
 
 }
@@ -257,7 +258,7 @@ async function hellobank(c, o) {
   text(c, 'Compte courant', 42, 228, F(600, 15), '#0b2540');
   text(c, `•••• ${o.no.slice(-4)}`, 42, 250, F(500, 13), '#6b8299');
   const b = euros(o.balance);
-  text(c, `${b.sign}${b.int},${b.dec} €`, W - 42, 245, F(800, 26), '#0b2540', 'right');
+  text(c, `${b.sign}${b.int}${b.d} €`, W - 42, 245, F(800, 26), '#0b2540', 'right');
   text(c, 'Solde disponible', W - 42, 270, F(500, 12), '#6b8299', 'right');
   text(c, `Espèces : ${fmtNum(Math.max(0, Math.floor(o.wallet)))} €`, 42, 278, F(600, 13), '#0077c8', 'left', 220);
   [['swap', 'Virer'], ['plus', 'Déposer'], ['card', 'Ma carte'], ['doc', 'RIB']].forEach(([ic, l], i) => {
