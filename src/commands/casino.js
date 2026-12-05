@@ -124,7 +124,12 @@ module.exports = [
       else if (choice === 'green') mult = n === 0 ? 36 : 0;
       else if (n !== 0) mult = { red: color === 'red', black: color === 'black', odd: n % 2 === 1, even: n % 2 === 0, low: n <= 18, high: n >= 19 }[choice] ? 2 : 0;
       pay(ctx, b * mult);
-      result(ctx, 'rouletteCard', b, mult ? b * mult - b : -b, { number: n, choice: `${ROUL_LABEL[choice] || choice}${mult ? ` · x${mult}` : ''}` });
+      const d = mult ? b * mult - b : -b, lbl = ROUL_LABEL[choice] || choice;
+      const { file, ms } = require('../lib/rouletteAnim').rouletteGif({ n, choice, win: d > 0, text: d > 0 ? `+${$(ctx, d)} · x${mult}` : `-${$(ctx, -d)}` });
+      prono.done(ctx);
+      const msg = await ctx.send({ files: [file] });
+      const where = n === 0 ? '**0** vert' : `**${n}** ${color === 'red' ? 'rouge' : 'noir'}`;
+      setTimeout(() => msg?.edit({ content: `Roulette : ${where} · t'avais misé sur ${lbl} · ${d > 0 ? `t'as gagné **${$(ctx, d)}**.` : `t'as perdu **${$(ctx, -d)}**.`}` }).catch(() => {}), ms);
     },
   },
   {
